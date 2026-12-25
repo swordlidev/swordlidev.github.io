@@ -95,9 +95,33 @@ const badgeText = badge ?? (draft ? 'Draft' : undefined);
   </div>
 </BaseLayout>
 
+<script is:inline type="module">
+  // Mermaid 流程图：仅当文章含 ```mermaid 代码块时按需加载；加载失败则保留源码
+  const mermaidBlocks = document.querySelectorAll('.prose pre[data-language="mermaid"]');
+  if (mermaidBlocks.length > 0) {
+    try {
+      const { default: mermaid } = await import(
+        'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'
+      );
+      mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict' });
+      const nodes = [];
+      mermaidBlocks.forEach((pre) => {
+        const div = document.createElement('div');
+        div.className = 'mermaid mermaid-diagram';
+        div.textContent = pre.textContent ?? '';
+        pre.replaceWith(div);
+        nodes.push(div);
+      });
+      await mermaid.run({ nodes, suppressErrors: true });
+    } catch (err) {
+      console.warn('Mermaid render failed', err);
+    }
+  }
+</script>
+
 <script>
-  // 代码块复制按钮
-  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+  // 代码块复制按钮（Mermaid 块由上方脚本渲染为图，不加按钮）
+  document.querySelectorAll<HTMLPreElement>('.prose pre:not([data-language="mermaid"])').forEach((pre) => {
     const wrapper = document.createElement('div');
     wrapper.className = 'code-block';
     pre.parentNode?.insertBefore(wrapper, pre);

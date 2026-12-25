@@ -748,6 +748,22 @@ a.tag:hover {
   opacity: 1;
 }
 
+/* Mermaid 流程图：固定浅色卡片底，保证明暗主题下都清晰 */
+.mermaid-diagram {
+  margin: 1.2em 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+
 /* Shiki 双主题：暗色模式切换到 dark 配色 */
 [data-theme='dark'] .astro-code,
 [data-theme='dark'] .astro-code span {
